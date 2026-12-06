@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Trash2, Check, X, Info } from 'lucide-react';
 
 export interface ConfirmModalProps {
@@ -8,7 +7,7 @@ export interface ConfirmModalProps {
   description: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'danger' | 'warning' | 'info' | 'emerald' | 'cyan';
+  variant?: 'danger' | 'warning' | 'info' | 'emerald';
   badge?: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -41,7 +40,7 @@ export const InAppConfirmModal: React.FC<ConfirmModalProps> = ({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    const timer = setTimeout(() => confirmBtnRef.current?.focus(), 50);
+    const timer = setTimeout(() => confirmBtnRef.current?.focus(), 30);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
@@ -49,111 +48,93 @@ export const InAppConfirmModal: React.FC<ConfirmModalProps> = ({
     };
   }, [isOpen, onConfirm, onCancel]);
 
+  if (!isOpen) return null;
+
   const variantStyles = {
     danger: {
-      icon: <Trash2 className="w-5 h-5 text-rose-400" />,
-      iconBg: 'bg-rose-500/10 border-rose-500/25',
-      btnBg: 'bg-rose-600 hover:bg-rose-500 text-white font-bold',
-      border: 'border-rose-500/30'
+      icon: <Trash2 className="w-4 h-4 text-rose-400" />,
+      iconBg: 'bg-rose-500/10 border-rose-500/20',
+      btnBg: 'bg-rose-600 hover:bg-rose-500 text-white font-semibold',
     },
     warning: {
-      icon: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-      iconBg: 'bg-amber-500/10 border-amber-500/25',
-      btnBg: 'bg-amber-500 hover:bg-amber-400 text-black font-extrabold',
-      border: 'border-amber-500/30'
+      icon: <AlertTriangle className="w-4 h-4 text-amber-400" />,
+      iconBg: 'bg-amber-500/10 border-amber-500/20',
+      btnBg: 'bg-amber-500 hover:bg-amber-400 text-amber-950 font-semibold',
     },
     info: {
-      icon: <Info className="w-5 h-5 text-slate-300" />,
-      iconBg: 'bg-[#121B27] border-[#1E293B]',
-      btnBg: 'bg-slate-200 hover:bg-white text-black font-bold',
-      border: 'border-[#1E293B]'
+      icon: <Info className="w-4 h-4 text-zinc-300" />,
+      iconBg: 'bg-white/[0.06] border-white/[0.1]',
+      btnBg: 'bg-zinc-100 hover:bg-white text-zinc-950 font-semibold',
     },
     emerald: {
-      icon: <Check className="w-5 h-5 text-teal-400" />,
-      iconBg: 'bg-teal-500/10 border-teal-500/25',
-      btnBg: 'bg-teal-500 hover:bg-teal-400 text-black font-extrabold',
-      border: 'border-teal-500/30'
-    },
-    cyan: {
-      icon: <Check className="w-5 h-5 text-cyan-400" />,
-      iconBg: 'bg-cyan-500/10 border-cyan-500/25',
-      btnBg: 'bg-gradient-to-r from-cyan-500 to-teal-500 hover:opacity-95 text-black font-extrabold',
-      border: 'border-cyan-500/30'
+      icon: <Check className="w-4 h-4 text-emerald-400" />,
+      iconBg: 'bg-emerald-500/10 border-emerald-500/20',
+      btnBg: 'bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold',
     }
   }[variant];
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
-          {/* Opaque solid dark overlay - Zero backdrop-blur for max performance */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
-            onClick={onCancel}
-            className="fixed inset-0 bg-[#040608]/85"
-          />
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+      <div
+        onClick={onCancel}
+        className="animate-wb-fade fixed inset-0 bg-black/75"
+      />
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 4 }}
-            transition={{ duration: 0.12 }}
-            className={`relative w-full max-w-md bg-[#0B0F15] border ${variantStyles.border} rounded-2xl shadow-2xl p-5 sm:p-6 overflow-hidden text-left z-10`}
-          >
-            <div className="flex items-start gap-3.5">
-              <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${variantStyles.iconBg}`}>
-                {variantStyles.icon}
-              </div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="animate-wb-pop relative w-full max-w-md bg-[#121417] border border-white/[0.1] rounded-xl shadow-2xl shadow-black/80 p-5 text-left z-10"
+      >
+        <div className="flex items-start gap-3.5">
+          <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${variantStyles.iconBg}`}>
+            {variantStyles.icon}
+          </div>
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-white tracking-tight">
-                    {title}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={onCancel}
-                    className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <p className="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {description}
-                </p>
-
-                {badge && (
-                  <div className="mt-2.5 inline-block px-2.5 py-0.5 rounded-md bg-[#101722] border border-[#1E293B] text-[11px] font-mono text-slate-300">
-                    {badge}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-end gap-2.5 pt-3 border-t border-[#1E293B]">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[15px] font-semibold text-zinc-100 tracking-tight">
+                {title}
+              </h3>
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-[#121A26] hover:bg-[#182333] hover:text-white border border-[#1E293B] transition-all cursor-pointer active:scale-95"
+                className="p-1 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                aria-label="Закрыть"
               >
-                {cancelText}
-              </button>
-              <button
-                ref={confirmBtnRef}
-                type="button"
-                onClick={onConfirm}
-                className={`px-4 py-2 rounded-xl text-xs transition-all cursor-pointer active:scale-95 ${variantStyles.btnBg}`}
-              >
-                {confirmText}
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </motion.div>
+
+            <p className="mt-1.5 text-[13px] text-zinc-400 leading-relaxed">
+              {description}
+            </p>
+
+            {badge && (
+              <div className="mt-2.5 inline-block px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-zinc-300">
+                {badge}
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="mt-5 flex items-center justify-between gap-2 pt-3.5 border-t border-white/[0.08]">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="wb-btn-ghost px-3.5 py-2 text-xs font-medium"
+          >
+            {cancelText}
+          </button>
+          <button
+            ref={confirmBtnRef}
+            type="button"
+            onClick={onConfirm}
+            className={`px-4 py-2 rounded-lg text-xs transition-all cursor-pointer active:scale-[0.97] ${variantStyles.btnBg}`}
+          >
+            {confirmText}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 };

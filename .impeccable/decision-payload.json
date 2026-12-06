@@ -1,0 +1,149 @@
+{
+  "title": "Выбор визуального направления — SA-GOV Pardon Registry",
+  "question": "Рулетка выбрала Braun Instrument Panel (матовая приборная панель без визуального шума). Выберите направление или перезапустите рулетку.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Dieter Rams / Instrument Console",
+      "kicker": "THE ROLL",
+      "lineage": "Индустриальные приборные панели Braun / Rams",
+      "thesis": "Матовая графитовая консоль с чёткими 1px-разделителями, спокойной типографикой и одним сигнальным акцентом для главного действия.",
+      "palette": ["#141518", "#1C1E22", "#F3F2EE", "#EA580C"],
+      "materials": ["матовый анодированный графит", "волосяные 1px линии", "табличные цифры"],
+      "viewport": "Компактная верхняя панель вкладок и настроек, слева — ввод гражданина и зона Ctrl+V, справа — крупная сводка к оплате и кнопка копирования/записи, ниже — чистая таблица статей без лишних рамок.",
+      "risk": "При недостаточном контрасте матовые поверхности могут казаться слишком строгими.",
+      "raised": [
+        {
+          "from": "challenger-digital-design-canon-dark-first-developer-console",
+          "raise": "Изоляция деструктивных действий (сброс, удаление) от основных кнопок и строгие 1px швы вместо вложенных карточек."
+        },
+        {
+          "from": "challenger-variable-font-specimen",
+          "raise": "Явный контраст масштаба между итоговой суммой пошлины и компактными метаданными таблицы."
+        },
+        {
+          "from": "challenger-notation-diagram-systems-orienteering-map",
+          "raise": "Цвет зарезервирован строго для тяжести статей и статуса 24ч — никакого декоративного свечения."
+        }
+      ],
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "Top Bar: SA-GOV · Tabs · Settings", "x": 0, "y": 0, "w": 12, "h": 1 },
+          { "label": "Citizen + Ctrl+V Drop Zone", "x": 0, "y": 1, "w": 7, "h": 3 },
+          { "label": "Fee Summary ($170k Cap · 80/20 · Copy)", "x": 7, "y": 1, "w": 5, "h": 3, "accent": true },
+          { "label": "Articles & 24h Cooldown Ledger", "x": 0, "y": 4, "w": 12, "h": 6 }
+        ]
+      }
+    },
+    {
+      "id": "model-pick",
+      "label": "Monochrome Shift Workbench",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Линейные рабочие инструменты (Linear / Raycast)",
+      "thesis": "Ультра-лёгкий монохромный интерфейс с мгновенным откликом, минимумом бордеров и одним изумрудным акцентом.",
+      "palette": ["#111214", "#18191C", "#FAFAFA", "#10B981"],
+      "materials": ["ровный цинковый фон", "тонкие разделители", "системная геометрия"],
+      "viewport": "Единая рабочая поверхность без карточного нагромождения: горизонтальная шапка, двухколоночный блок ввода и расчёта, полноширинная таблица.",
+      "risk": "Знакомый паттерн современных тёмных веб-инструментов — риск выглядеть привычно, но максимально предсказуемо и быстро.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "Minimal Header + Segmented Tabs", "x": 0, "y": 0, "w": 12, "h": 1 },
+          { "label": "Dossier & Instant OCR Strip", "x": 0, "y": 1, "w": 8, "h": 3 },
+          { "label": "Payout & Action", "x": 8, "y": 1, "w": 4, "h": 3, "accent": true },
+          { "label": "Flat Articles List", "x": 0, "y": 4, "w": 12, "h": 6 }
+        ]
+      }
+    },
+    {
+      "id": "challenger-digital-design-canon-dark-first-developer-console",
+      "label": "Dark-First Developer Console",
+      "verdict": "competitive",
+      "lineage": "digital-design-canon-dark-first-developer-console",
+      "thesis": "Графитовая рабочая консоль с разделением панелей 1px швами и синтаксическими цветами только для статусов.",
+      "palette": ["#0E1013", "#15181D", "#E5E7EB", "#38BDF8"],
+      "materials": ["графит", "волосяные швы", "моноширинные цифры"],
+      "viewport": "Тайловая сетка панелей: верхняя полоса контекста, сплит-панель досье/расчёта и нижняя таблица статей.",
+      "case": "Сильная ясность интерфейса и безопасное разделение опасных действий; чуть более «инженерный» характер, чем госслужба.",
+      "risk": "Может ощущаться как IDE, если не смягчить типографику.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-dark-first-developer-console-hero.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "Console Header", "x": 0, "y": 0, "w": 12, "h": 1 },
+          { "label": "Input Pane", "x": 0, "y": 1, "w": 7, "h": 3 },
+          { "label": "Summary Pane", "x": 7, "y": 1, "w": 5, "h": 3, "accent": true },
+          { "label": "Ledger Grid", "x": 0, "y": 4, "w": 12, "h": 6 }
+        ]
+      }
+    },
+    {
+      "id": "challenger-vernacular-ephemera-boarding-pass-and-gate-board",
+      "label": "Segmented Pass & Gate Board",
+      "verdict": "competitive",
+      "lineage": "vernacular-ephemera-boarding-pass-and-gate-board",
+      "thesis": "Сегментированный пропуск гражданина и расчёта сверху, живое табло статей и статусов снизу.",
+      "palette": ["#121316", "#1B1D22", "#F4F4F5", "#F59E0B"],
+      "materials": ["сегментированные блоки", "табличные цифры", "сигнальный маркер"],
+      "viewport": "Двухсекционный «пропуск» (гражданин + сумма 80/20) над фиксированной сеткой-табло статей.",
+      "case": "Отлично разделяет сводку и список статей; метафора авиатабло чуть дальше от юридического реестра.",
+      "risk": "При переборе с сегментацией легко вернуться к визуальному шуму.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-boarding-pass-and-gate-board-hero.webp",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          { "label": "Registry Strip", "x": 0, "y": 0, "w": 12, "h": 1 },
+          { "label": "Citizen Pass", "x": 0, "y": 1, "w": 6, "h": 3 },
+          { "label": "Fee Ticket", "x": 6, "y": 1, "w": 6, "h": 3, "accent": true },
+          { "label": "Status Board", "x": 0, "y": 4, "w": 12, "h": 6 }
+        ]
+      }
+    },
+    {
+      "id": "challenger-wayfinding-cartography-signage-terminal-yellow-wayfinding",
+      "label": "Terminal Yellow Wayfinding",
+      "verdict": "declined",
+      "lineage": "wayfinding-cartography-signage-terminal-yellow-wayfinding",
+      "thesis": "Насыщенные жёлтые указательные полосы терминала с жёсткими пиктограммами.",
+      "palette": ["#FACC15", "#111111", "#FFFFFF"],
+      "materials": ["сигнальный пластик", "гуманистический гротеск"],
+      "viewport": "Контрастные жёлтые навигационные полосы над рабочей областью.",
+      "case": "Слишком агрессивно для длительной работы со сменой и таблицами.",
+      "kept": "Чёткое направление взгляда к главному целевому действию.",
+      "risk": "Быстрая утомляемость глаз на смене.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-terminal-yellow-wayfinding-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": false
+  },
+  "canon": true,
+  "canonCard": {
+    "label": "Стандартный тёмный дашборд",
+    "thesis": "Классический нейтральный тёмный интерфейс с синим акцентом без выраженной индивидуальности.",
+    "palette": ["#0F172A", "#1E293B", "#F8FAFC", "#3B82F6"],
+    "materials": ["стандартные карточки", "плоская сетка"],
+    "viewport": "Привычная двухколоночная компоновка поверх таблицы.",
+    "risk": "Не выделяется среди типовых админ-панелей.",
+    "wireframe": {
+      "cols": 12,
+      "rows": 10,
+      "regions": [
+        { "label": "Header", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "Left Card", "x": 0, "y": 1, "w": 7, "h": 3 },
+        { "label": "Right Card", "x": 7, "y": 1, "w": 5, "h": 3, "accent": true },
+        { "label": "Table", "x": 0, "y": 4, "w": 12, "h": 6 }
+      ]
+    }
+  },
+  "steer": true
+}

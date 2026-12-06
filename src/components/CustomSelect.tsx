@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export interface SelectOption<T extends string | number = string> {
   value: T;
@@ -25,12 +24,12 @@ interface CustomSelectProps<T extends string | number = string> {
   label?: string;
 }
 
-const SEVERITY_COLORS: Record<string, { dot: string; text: string; bg: string }> = {
-  admin: { dot: 'bg-slate-400', text: 'text-slate-300', bg: 'bg-slate-500/10' },
-  small: { dot: 'bg-teal-400', text: 'text-teal-300', bg: 'bg-teal-500/10' },
-  medium: { dot: 'bg-amber-400', text: 'text-amber-300', bg: 'bg-amber-500/10' },
-  heavy: { dot: 'bg-orange-400', text: 'text-orange-300', bg: 'bg-orange-500/10' },
-  especially: { dot: 'bg-rose-400', text: 'text-rose-300', bg: 'bg-rose-500/10' }
+const SEVERITY_DOT: Record<string, string> = {
+  admin: 'bg-zinc-400',
+  small: 'bg-emerald-400',
+  medium: 'bg-amber-400',
+  heavy: 'bg-orange-400',
+  especially: 'bg-rose-400'
 };
 
 export function CustomSelect<T extends string | number = string>({
@@ -51,170 +50,148 @@ export function CustomSelect<T extends string | number = string>({
   const [coords, setCoords] = useState<{ top: number; left: number; width: number; placeAbove: boolean } | null>(null);
 
   const selectedOption = options.find(opt => String(opt.value) === String(value));
-  const valKey = String(value);
-  const colorStyle = SEVERITY_COLORS[valKey];
+  const dotClass = SEVERITY_DOT[String(value)];
 
-  const updateCoords = () => {
-    if (buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const placeAbove = spaceBelow < 260 && rect.top > 260;
+  const updateCoords = useCallback(() => {
+    if (!buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const placeAbove = spaceBelow < 240 && rect.top > 240;
 
-      setCoords({
-        top: placeAbove ? rect.top : rect.bottom,
-        left: rect.left,
-        width: Math.max(rect.width, 210),
-        placeAbove
-      });
-    }
-  };
+    setCoords({
+      top: placeAbove ? rect.top : rect.bottom,
+      left: rect.left,
+      width: Math.max(rect.width, 220),
+      placeAbove
+    });
+  }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      updateCoords();
+    if (!isOpen) return;
+    updateCoords();
 
-      const handleScrollOrResize = () => updateCoords();
-      const handleClickOutside = (event: MouseEvent) => {
-        const target = event.target as Node;
-        if (
-          buttonRef.current && !buttonRef.current.contains(target) &&
-          dropdownRef.current && !dropdownRef.current.contains(target)
-        ) {
-          setIsOpen(false);
-        }
-      };
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        buttonRef.current && !buttonRef.current.contains(target) &&
+        dropdownRef.current && !dropdownRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
 
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setIsOpen(false);
-      };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
 
-      window.addEventListener('scroll', handleScrollOrResize, true);
-      window.addEventListener('resize', handleScrollOrResize);
-      document.addEventListener('mousedown', handleClickOutside);
-      window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', updateCoords, true);
+    window.addEventListener('resize', updateCoords);
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
 
-      return () => {
-        window.removeEventListener('scroll', handleScrollOrResize, true);
-        window.removeEventListener('resize', handleScrollOrResize);
-        document.removeEventListener('mousedown', handleClickOutside);
-        window.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-  }, [isOpen]);
+    return () => {
+      window.removeEventListener('scroll', updateCoords, true);
+      window.removeEventListener('resize', updateCoords);
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, updateCoords]);
 
-  const handleToggle = () => {
-    if (disabled) return;
-    setIsOpen(!isOpen);
-  };
-
-  const handleSelect = (val: T, optionDisabled?: boolean) => {
-    if (optionDisabled) return;
-    onChange(val);
-    setIsOpen(false);
-  };
-
-  // Spacious, comfortable heights and font sizes for great readability
   const sizeClasses = {
-    sm: 'px-3 py-2 text-sm font-semibold rounded-lg min-h-[38px]',
-    md: 'px-3.5 py-2.5 text-sm sm:text-base font-semibold rounded-lg min-h-[44px]',
-    lg: 'px-4 py-3 text-base font-bold rounded-xl min-h-[50px]'
+    sm: 'px-2.5 py-1.5 text-[13px] min-h-[34px]',
+    md: 'px-3 py-2 text-sm min-h-[40px]',
+    lg: 'px-3.5 py-2.5 text-base min-h-[46px]'
   };
 
   return (
     <div className={`relative inline-block w-full ${className}`}>
       {label && (
-        <label className="text-xs font-bold text-slate-300 block mb-1.5 uppercase tracking-wider">
+        <label className="text-xs font-medium text-zinc-400 block mb-1.5">
           {label}
         </label>
       )}
 
-      {/* TRIGGER BUTTON */}
       <button
         ref={buttonRef}
         type="button"
-        onClick={handleToggle}
+        onClick={() => !disabled && setIsOpen(prev => !prev)}
         disabled={disabled}
-        className={`w-full flex items-center justify-between gap-2.5 dark-input text-slate-100 transition-all duration-100 cursor-pointer ${
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        className={`w-full flex items-center justify-between gap-2 rounded-lg border text-left transition-colors duration-100 cursor-pointer ${
           sizeClasses[size]
-        } ${isOpen ? 'border-cyan-500 ring-1 ring-cyan-500/40 bg-[#0E1520]' : ''} ${
-          disabled ? 'opacity-40 cursor-not-allowed' : ''
-        } ${buttonClassName}`}
+        } ${
+          isOpen
+            ? 'bg-[#181A1F] border-emerald-500/60 text-zinc-100'
+            : 'bg-transparent border-transparent hover:bg-white/[0.03] hover:border-white/[0.08] text-zinc-200'
+        } ${disabled ? 'opacity-40 cursor-not-allowed' : ''} ${buttonClassName}`}
       >
-        <span className="truncate flex items-center gap-2">
-          {colorStyle && (
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${colorStyle.dot}`} />
-          )}
-          <span className={selectedOption && selectedOption.value ? (colorStyle ? colorStyle.text : 'text-slate-100 font-semibold') : 'text-slate-500'}>
-            {selectedOption && selectedOption.value ? selectedOption.label : placeholder}
+        <span className="truncate flex items-center gap-2 font-medium">
+          {dotClass && <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} />}
+          <span className={selectedOption?.value ? 'text-zinc-100' : 'text-zinc-500'}>
+            {selectedOption?.value ? selectedOption.label : placeholder}
           </span>
         </span>
 
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-100 ${
-            isOpen ? 'rotate-180 text-cyan-400' : ''
+          className={`w-3.5 h-3.5 text-zinc-500 shrink-0 transition-transform duration-150 ${
+            isOpen ? 'rotate-180 text-zinc-300' : ''
           }`}
         />
       </button>
 
-      {/* PORTAL DROPDOWN MENU */}
       {isOpen && coords && createPortal(
-        <AnimatePresence>
-          <motion.div
-            ref={dropdownRef}
-            initial={{ opacity: 0, y: coords.placeAbove ? 3 : -3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: coords.placeAbove ? 3 : -3 }}
-            transition={{ duration: 0.1, ease: 'easeOut' }}
-            style={{
-              position: 'fixed',
-              top: coords.placeAbove ? 'auto' : `${coords.top + 4}px`,
-              bottom: coords.placeAbove ? `${window.innerHeight - coords.top + 4}px` : 'auto',
-              left: `${coords.left}px`,
-              width: `${coords.width}px`,
-              zIndex: 999999,
-            }}
-            className={`max-h-72 overflow-y-auto bg-[#0B0F15] border border-[#1E293B] rounded-xl shadow-2xl shadow-black p-1.5 space-y-1 ${dropdownClassName}`}
-          >
-            {options.length === 0 ? (
-              <div className="px-3.5 py-2.5 text-sm text-slate-500 italic text-center">
-                Нет вариантов
-              </div>
-            ) : (
-              options.map(option => {
-                const isSelected = String(option.value) === String(value);
-                const isDisabled = 'disabled' in option && option.disabled;
-                const optColor = SEVERITY_COLORS[String(option.value)];
+        <div
+          ref={dropdownRef}
+          role="listbox"
+          style={{
+            position: 'fixed',
+            top: coords.placeAbove ? 'auto' : `${coords.top + 4}px`,
+            bottom: coords.placeAbove ? `${window.innerHeight - coords.top + 4}px` : 'auto',
+            left: `${coords.left}px`,
+            width: `${coords.width}px`,
+            zIndex: 999999,
+          }}
+          className={`animate-wb-pop max-h-72 overflow-y-auto bg-[#16181D] border border-white/[0.1] rounded-xl shadow-2xl shadow-black/80 p-1 space-y-0.5 ${dropdownClassName}`}
+        >
+          {options.length === 0 ? (
+            <div className="px-3 py-2 text-xs text-zinc-500 text-center">
+              Нет вариантов
+            </div>
+          ) : (
+            options.map(option => {
+              const isSelected = String(option.value) === String(value);
+              const isDisabled = 'disabled' in option && option.disabled;
+              const optDot = SEVERITY_DOT[String(option.value)];
 
-                return (
-                  <button
-                    key={String(option.value)}
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={() => handleSelect(option.value, isDisabled)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-sm text-left transition-all rounded-lg cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#121B27] border border-cyan-500/30 text-white font-bold'
-                        : 'text-slate-300 hover:bg-[#121B27] hover:text-white'
-                    } ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
-                  >
-                    <div className="flex items-center gap-2.5 truncate">
-                      {optColor ? (
-                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${optColor.dot}`} />
-                      ) : (
-                        <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-slate-600" />
-                      )}
-                      <span className={`truncate font-medium ${optColor ? optColor.text : ''}`}>
-                        {option.label}
-                      </span>
-                    </div>
-
-                    {isSelected && <Check className="w-4 h-4 text-cyan-400 shrink-0 ml-2" />}
-                  </button>
-                );
-              })
-            )}
-          </motion.div>
-        </AnimatePresence>,
+              return (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  disabled={isDisabled}
+                  onClick={() => {
+                    if (isDisabled) return;
+                    onChange(option.value);
+                    setIsOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 text-[13px] text-left rounded-lg transition-colors duration-75 cursor-pointer ${
+                    isSelected
+                      ? 'bg-white/[0.08] text-white font-semibold'
+                      : 'text-zinc-300 hover:bg-white/[0.05] hover:text-white'
+                  } ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    {optDot && <span className={`w-2 h-2 rounded-full shrink-0 ${optDot}`} />}
+                    <span className="truncate">{option.label}</span>
+                  </div>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                </button>
+              );
+            })
+          )}
+        </div>,
         document.body
       )}
     </div>
