@@ -532,17 +532,18 @@ export default function PardonCalculatorView() {
   };
 
   const handlePromptResetAll = () => {
-    if (!fio && !passport && rows.length === 0 && !imagePreview) {
+    const debtVal = Number(previousDebt) || 0;
+    if (!fio && !passport && rows.length === 0 && !imagePreview && debtVal === 0) {
       notifyToast('Форма уже пуста', 'info');
       return;
     }
     setConfirmModal({
       isOpen: true,
       title: 'Очистить форму?',
-      description: 'Все введённые данные гражданина, прикреплённый снимок и статьи будут удалены.',
+      description: 'Все введённые данные гражданина, прикреплённый снимок, статьи и суточный долг будут сброшены.',
       confirmText: 'Очистить форму',
       variant: 'warning',
-      badge: `${rows.length} статей в форме`,
+      badge: `${rows.length} статей · долг $${debtVal.toLocaleString('ru-RU')}`,
       onConfirm: () => {
         setFio('');
         setPassport('');
@@ -551,8 +552,10 @@ export default function PardonCalculatorView() {
         setUploadedFileName('');
         setUploadedBase64(null);
         setManualText('');
+        setPreviousDebt('0');
+        try { localStorage.setItem('pardon_daily_accumulated_debt', '0'); } catch {}
         setConfirmModal(null);
-        notifyToast('Форма очищена', 'info');
+        notifyToast('Форма и суточный долг очищены', 'info');
       }
     });
   };
